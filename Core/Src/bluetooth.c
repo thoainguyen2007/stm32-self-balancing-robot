@@ -38,7 +38,7 @@ void Bluetooth_Init(UART_HandleTypeDef *huart)
     direction = CAR_STOP;
     pending_command = 0;
 
-    Bluetooth_UpdateLEDs(CAR_STOP);
+    // Bluetooth_UpdateLEDs(CAR_STOP);
 
     HAL_UART_Receive_IT(bt_uart, &rx_byte, 1);
 }
@@ -103,7 +103,7 @@ void Bluetooth_Process(void)
             break;
     }
 
-    Bluetooth_UpdateLEDs(direction);
+    // Bluetooth_UpdateLEDs(direction);
 
     char msg[48];
 

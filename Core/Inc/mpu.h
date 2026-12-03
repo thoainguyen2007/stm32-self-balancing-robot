@@ -3,7 +3,7 @@
 
 #include "main.h"
 
-#define MPU_ADDR (0x68 << 1)
+#define MPU_ADDR          (0x68 << 1)
 
 typedef struct
 {

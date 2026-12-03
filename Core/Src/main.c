@@ -18,12 +18,12 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include <string.h>
-
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "mpu.h"
 #include "bluetooth.h"
+#include "debug.h"
+#include "motor.h"
 
 /* USER CODE END Includes */
 
@@ -73,13 +73,6 @@ static void MX_USART2_UART_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-static void Debug_Print(const char *str)
-{
-    HAL_UART_Transmit(&huart2,
-                      (uint8_t *)str,
-                      (uint16_t)strlen(str),
-                      100);
-}
 
 /* USER CODE END 0 */
 
@@ -123,22 +116,25 @@ int main(void)
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
 
-  // MPU_Data_t mpu;
-  // char msg[128];
+  if (Debug_Init(&huart2, &htim2) != HAL_OK)
+      Debug_Print("Debug Init: ERROR\r\n");
 
-  HAL_StatusTypeDef init_status = MPU_Init(&hi2c1);
-  if (init_status == HAL_OK)
-  {
+  if (MPU_Init(&hi2c1) == HAL_OK)
       Debug_Print("MPU Init: OK\r\n");
-  }
   else
-  {
       Debug_Print("MPU Init: ERROR\r\n");
-  }
 
   Bluetooth_Init(&huart1);
-
   Debug_Print("Bluetooth ready\r\n");
+
+  if (Motor_Init(&htim4) == HAL_OK)
+{
+    Debug_Print("Motor Init: OK\r\n");
+}
+else
+{
+    Debug_Print("Motor Init: ERROR\r\n");
+}
 
   /* USER CODE END 2 */
 
@@ -147,6 +143,7 @@ int main(void)
   while (1)
   { 
     Bluetooth_Process();
+    Debug_Process();
     HAL_Delay(1);
 
 

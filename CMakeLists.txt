@@ -51,6 +51,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/motor.c
     Core/Src/mpu.c
     Core/Src/pid.c
+    Core/Src/debug.c
 )
 
 # Add include paths
