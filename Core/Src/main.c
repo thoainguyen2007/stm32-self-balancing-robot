@@ -18,12 +18,13 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "mpu.h"
+#include "balance.h"
 #include "bluetooth.h"
 #include "debug.h"
-#include "motor.h"
+
 
 /* USER CODE END Includes */
 
@@ -115,37 +116,20 @@ int main(void)
   MX_USART1_UART_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-
-  if (Debug_Init(&huart2, &htim2) != HAL_OK)
-      Debug_Print("Debug Init: ERROR\r\n");
-
-  if (MPU_Init(&hi2c1) == HAL_OK)
-      Debug_Print("MPU Init: OK\r\n");
-  else
-      Debug_Print("MPU Init: ERROR\r\n");
-
-  Bluetooth_Init(&huart1);
-  Debug_Print("Bluetooth ready\r\n");
-
-  if (Motor_Init(&htim4) == HAL_OK)
-{
-    Debug_Print("Motor Init: OK\r\n");
-}
-else
-{
-    Debug_Print("Motor Init: ERROR\r\n");
-}
-
+  Debug_Init();
+  Balance_Init();
+  Bluetooth_Init();
+  HAL_TIM_Base_Start_IT(&htim1);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
-  { 
+  {
     Bluetooth_Process();
-    Debug_Process();
-    HAL_Delay(1);
-
+    Balance_Update();
+    
+    // Debug_TestHardware();
 
     /* USER CODE END WHILE */
 
@@ -526,6 +510,22 @@ static void MX_GPIO_Init(void)
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     Bluetooth_RxCallback(huart);
+}
+
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
+{
+    Bluetooth_TxCallback(huart);
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+{
+    Bluetooth_ErrorCallback(huart);
+}
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim->Instance == TIM1)
+        Balance_TickISR();
 }
 
 /* USER CODE END 4 */
